@@ -15,10 +15,11 @@ export const metadata: Metadata = {
   },
 };
 
-const book = (title: string) => ({
+const book = (title: string, absoluteRecommendation = false) => ({
   title,
   meta: "Book",
   note: "Reading note forthcoming.",
+  absoluteRecommendation,
 });
 
 const authors = [
@@ -28,7 +29,7 @@ const authors = [
     nativeName: "罗贝托·波拉尼奥",
     works: [
       book("智利之夜"),
-      book("地球上最后的夜晚"),
+      book("地球上最后的夜晚", true),
       book("2666"),
     ],
   },
@@ -37,9 +38,9 @@ const authors = [
     name: "Julio Cortázar",
     nativeName: "胡利奥·科塔萨尔",
     works: [
-      book("游戏的终结"),
-      book("万火归一"),
-      book("动物寓言集"),
+      book("游戏的终结", true),
+      book("万火归一", true),
+      book("动物寓言集", true),
       book("文学课"),
     ],
   },
@@ -48,10 +49,11 @@ const authors = [
     name: "Gabriel García Márquez",
     nativeName: "加西亚·马尔克斯",
     works: [
-      book("百年孤独"),
-      book("族长的秋天"),
+      book("百年孤独", true),
+      book("族长的秋天", true),
+      book("没有人给他写信的上校", true),
       book("苦妓回忆录"),
-      book("活着为了写作"),
+      book("活着为了讲述"),
       book("番石榴飘香"),
       book("霍乱时期的爱情"),
     ],
@@ -61,18 +63,38 @@ const authors = [
     name: "William Faulkner",
     nativeName: "威廉·福克纳",
     works: [
-      book("我弥留之际"),
+      book("我弥留之际", true),
       book("Light in August"),
-      book("喧哗与骚动"),
+      book("喧哗与骚动", true),
+      book("押沙龙！押沙龙！"),
+    ],
+  },
+  {
+    index: "05",
+    name: "Carlos Fuentes",
+    nativeName: "卡洛斯·富恩特斯",
+    works: [book("勇敢的新世界")],
+  },
+  {
+    index: "06",
+    name: "James Joyce",
+    nativeName: "詹姆斯·乔伊斯",
+    works: [
+      book("都柏林人", true),
+      book("尤利西斯", true),
+      book("芬尼根的守灵夜"),
     ],
   },
 ];
 
-function RatingPlaceholder() {
+function Recommendation({ absolute }: { absolute: boolean }) {
   return (
-    <div className="rating-placeholder" aria-label="Rating not added yet">
-      <span aria-hidden="true">○ ○ ○ ○ ○</span>
-      <small>Not rated yet</small>
+    <div
+      className={`rating-placeholder${absolute ? " absolute" : ""}`}
+      aria-label={absolute ? "Absolute recommendation" : "Rating not added yet"}
+    >
+      <span aria-hidden="true">{absolute ? "● ● ● ● ●" : "○ ○ ○ ○ ○"}</span>
+      <small>{absolute ? "Absolute recommendation" : "Not rated yet"}</small>
     </div>
   );
 }
@@ -143,7 +165,7 @@ export default function BooksPage() {
                         </div>
                         <div>
                           <p className="detail-label">Recommendation</p>
-                          <RatingPlaceholder />
+                          <Recommendation absolute={work.absoluteRecommendation} />
                         </div>
                       </div>
                     </details>

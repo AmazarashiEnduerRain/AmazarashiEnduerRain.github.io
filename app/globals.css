@@ -724,6 +724,13 @@ details[open] > summary .details-toggle::after {
   font-size: 11px;
 }
 
+.rating-placeholder.absolute small {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 @media (max-width: 900px) {
   .site-shell {
     padding: 0 24px;
