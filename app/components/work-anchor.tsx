@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-// Home links point to a title inside two native disclosures.
+// Keep direct links to works usable inside both native disclosures.
 export function WorkAnchor() {
   useEffect(() => {
     function reveal() {

@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+const description =
+  "Liangxu Wei is an undergraduate at Nanjing University, Suzhou Campus. Research interests: Neuro-Symbolic AI and AI Agents.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://AmazarashiEnduerRain.github.io"),
   title: {
     default: "Liangxu Wei — Academic Homepage",
     template: "%s — Liangxu Wei",
   },
-  description:
-    "Liangxu Wei, student at Nanjing University. Contact information, books and music.",
+  description,
   authors: [{ name: "Liangxu Wei" }],
   alternates: { canonical: "/" },
   icons: {
@@ -19,8 +21,7 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     title: "Liangxu Wei — Academic Homepage",
-    description:
-      "Nanjing University · Books and music.",
+    description,
     images: [
       {
         url: "/og.jpg",
@@ -33,8 +34,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Liangxu Wei — Academic Homepage",
-    description:
-      "Nanjing University · Books and music.",
+    description,
     images: ["/og.jpg"],
   },
 };

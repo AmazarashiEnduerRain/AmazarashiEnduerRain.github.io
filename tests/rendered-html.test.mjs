@@ -19,23 +19,30 @@ async function render(page) {
 
 async function content(page) {
   const html = await render(page);
-  assert.match(html, /<nav[^>]*>.*aria-current="page".*<\/nav>/s);
+  const nav = html.match(/<nav\b[^>]*>(.*?)<\/nav>/s)?.[1];
+  assert.ok(nav);
+  assert.match(nav, /aria-current="page"/);
+  assert.match(nav, /href="\/books\/"/);
+  assert.match(nav, /href="\/music\/"/);
   const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s);
   assert.ok(main);
   return main[1];
 }
 
 const home = await content("");
-test("profile links directly to contact details", () => {
+test("home focuses on the academic profile and contact details", () => {
   assert.match(home, /<h1>Liangxu Wei<\/h1>/);
   assert.match(home, /Nanjing University/);
+  assert.match(home, /Neuro-Symbolic AI/);
+  assert.match(home, /AI Agents/);
+  assert.doesNotMatch(home, /href="\/(?:books|music)\/|\bBooks\b|\bMusic\b/);
   assert.match(home, /href="mailto:241880152@smail.nju.edu.cn"/);
   assert.match(home, /href="https:\/\/github.com\/AmazarashiEnduerRain"/);
   assert.doesNotMatch(home, /forthcoming|In preparation|will appear here/i);
 });
 
 for (const [section, count] of [["books", 22], ["music", 39]]) {
-  test(section + " keeps two disclosure levels and valid home links", async () => {
+  test(section + " keeps two disclosure levels and unique work anchors", async () => {
     const collection = await content(section);
     const creators = collection.split('<details class="creator">').slice(1);
     assert.equal(creators.length, 6);
@@ -47,9 +54,6 @@ for (const [section, count] of [["books", 22], ["music", 39]]) {
     assert.equal(works.length, count);
     const ids = new Set(works.map((match) => match[1]));
     assert.equal(ids.size, count);
-    const links = [...home.matchAll(new RegExp('href="/' + section + '/#([^"]+)"', 'g'))];
-    assert.equal(links.length, 3);
-    for (const [, hash] of links) assert.ok(ids.has(decodeURIComponent(hash)));
 
     const picks = works.filter(([, , item]) => item.includes('class="star"'));
     const titles = picks.map(([, , item]) => {
