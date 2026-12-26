@@ -17,7 +17,6 @@ export function SiteHeader({ currentPage }: { currentPage: PageName }) {
           <a
             key={item.page}
             href={item.href}
-            className={currentPage === item.page ? "active" : undefined}
             aria-current={currentPage === item.page ? "page" : undefined}
           >
             {item.label}

@@ -1,8 +1,8 @@
-export function SiteFooter() {
+export function SiteFooter({ campus = false }: { campus?: boolean }) {
   return (
-    <footer className="site-footer">
-      <p>© {new Date().getFullYear()} Liangxu Wei</p>
-      <p>Notes on research, reading, and listening</p>
+    <footer>
+      {campus && <img className="campus" src="/campus.webp" alt="" width="2172" height="724" />}
+      <small>© {new Date().getFullYear()} Liangxu Wei</small>
     </footer>
   );
 }

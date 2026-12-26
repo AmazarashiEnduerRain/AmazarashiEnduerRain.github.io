@@ -1,91 +1,65 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const developmentPreviewMeta =
-  /<meta(?=[^>]*\bname=["']codex-preview["'])(?=[^>]*\bcontent=["']development["'])[^>]*>/i;
-const templateRoot = new URL("../", import.meta.url);
-const previewRoot = new URL("../app/_sites-preview/", import.meta.url);
+async function render(page) {
+  if (process.env.GITHUB_PAGES === "true") {
+    return readFile(new URL("../out/" + page + "/index.html", import.meta.url), "utf8");
+  }
 
-async function render() {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
-
-  return worker.fetch(
-    new Request("http://localhost/", {
-      headers: { accept: "text/html" },
-    }),
-    {
-      ASSETS: {
-        fetch: async () => new Response("Not found", { status: 404 }),
-      },
-    },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
+  const { default: worker } = await import("../dist/server/index.js");
+  const response = await worker.fetch(
+    new Request("http://localhost/" + page, { headers: { accept: "text/html" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
   );
+  assert.equal(response.status, 200);
+  return response.text();
 }
 
-test("server-renders the starter loading skeleton", async () => {
-  const response = await render();
-  assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
+async function content(page) {
+  const html = await render(page);
+  assert.match(html, /<nav[^>]*>.*aria-current="page".*<\/nav>/s);
+  const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s);
+  assert.ok(main);
+  return main[1];
+}
 
-  const html = await response.text();
-  assert.match(html, developmentPreviewMeta);
-  assert.match(html, /<title>Your site is taking shape<\/title>/i);
-  assert.match(html, /Building your site/);
-  assert.match(html, /Your site is taking shape/);
-  assert.match(
-    html,
-    /Your first version will appear here automatically when it’s ready\./,
-  );
-  assert.doesNotMatch(html, /Codex/);
-  assert.match(html, /react-loading-skeleton/);
-  assert.match(html, /role="status"/);
+const home = await content("");
+test("profile links directly to contact details", () => {
+  assert.match(home, /<h1>Liangxu Wei<\/h1>/);
+  assert.match(home, /Nanjing University/);
+  assert.match(home, /href="mailto:241880152@smail.nju.edu.cn"/);
+  assert.match(home, /href="https:\/\/github.com\/AmazarashiEnduerRain"/);
+  assert.doesNotMatch(home, /forthcoming|In preparation|will appear here/i);
 });
 
-test("keeps the loading skeleton scoped and disposable", async () => {
-  const [preview, css, page, layout, packageJson, files] = await Promise.all([
-    readFile(new URL("SkeletonPreview.tsx", previewRoot), "utf8"),
-    readFile(new URL("preview.css", previewRoot), "utf8"),
-    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../package.json", import.meta.url), "utf8"),
-    readdir(previewRoot),
-  ]);
+for (const [section, count] of [["books", 22], ["music", 39]]) {
+  test(section + " keeps two disclosure levels and valid home links", async () => {
+    const collection = await content(section);
+    const creators = collection.split('<details class="creator">').slice(1);
+    assert.equal(creators.length, 6);
+    const works = creators.flatMap((creator) => {
+      const entries = [...creator.matchAll(/<details class="work" id="([^"]+)"><summary>(.*?)<\/details>/gs)];
+      assert.ok(entries.length);
+      return entries;
+    });
+    assert.equal(works.length, count);
+    const ids = new Set(works.map((match) => match[1]));
+    assert.equal(ids.size, count);
+    const links = [...home.matchAll(new RegExp('href="/' + section + '/#([^"]+)"', 'g'))];
+    assert.equal(links.length, 3);
+    for (const [, hash] of links) assert.ok(ids.has(decodeURIComponent(hash)));
 
-  assert.deepEqual(files.sort(), ["SkeletonPreview.tsx", "preview.css"]);
-  assert.match(preview, /from "react-loading-skeleton"/);
-  assert.match(preview, /baseColor="#eceae7"/);
-  assert.match(preview, /highlightColor="#f9f8f6"/);
-  assert.match(preview, /duration=\{2\.8\}/);
-  assert.match(preview, /sites-skeleton-search-placeholder/);
-  assert.match(packageJson, /"react-loading-skeleton": "3\.5\.0"/);
-
-  const shellIndex = preview.indexOf('className="sites-skeleton-shell"');
-  const statusIndex = preview.indexOf('className="sites-skeleton-status"');
-  assert.ok(shellIndex >= 0 && statusIndex > shellIndex);
-  assert.match(css, /position:\s*fixed/);
-  assert.match(css, /inset:\s*0/);
-  assert.match(css, /opacity:\s*0\.52/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.doesNotMatch(css, /#020617|canvas|pets|progress/i);
-  assert.doesNotMatch(
-    preview,
-    /loading-spinner|status-mark|status-progress|canvas|cookie|random/i,
-  );
-
-  assert.match(page, /export const metadata:\s*Metadata/);
-  assert.match(page, /"codex-preview": "development"/);
-  assert.match(page, /<SkeletonPreview \/>/);
-  assert.match(layout, /title:\s*"Starter Project"/);
-  assert.doesNotMatch(layout, /codex-preview|_sites-preview|themeColor|\bViewport\b/);
-  assert.doesNotMatch(css, /(^|\s)(html|body)\s*\{/m);
-
-  await assert.rejects(
-    access(new URL("public/_sites-preview", templateRoot)),
-  );
-});
+    const picks = works.filter(([, , item]) => item.includes('class="star"'));
+    const titles = picks.map(([, , item]) => {
+      assert.match(item, /绝对推荐/);
+      return item.match(/<span[^>]*>([^<]+)<\/span>/)[1];
+    });
+    assert.deepEqual(titles, section === "music" ? [] : [
+      "地球上最后的夜晚", "游戏的终结", "万火归一", "动物寓言集",
+      "百年孤独", "族长的秋天", "没有人给他写信的上校",
+      "我弥留之际", "喧哗与骚动", "都柏林人", "尤利西斯",
+    ]);
+  });
+}

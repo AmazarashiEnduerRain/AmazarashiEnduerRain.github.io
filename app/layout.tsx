@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     template: "%s — Liangxu Wei",
   },
   description:
-    "The personal homepage of Liangxu Wei: research, selected work, books, music, and contact information.",
+    "Liangxu Wei, student at Nanjing University. Contact information, books and music.",
   authors: [{ name: "Liangxu Wei" }],
   alternates: { canonical: "/" },
   icons: {
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     url: "/",
     title: "Liangxu Wei — Academic Homepage",
     description:
-      "Research, selected work, books, music, and contact information.",
+      "Nanjing University · Books and music.",
     images: [
       {
         url: "/og.jpg",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Liangxu Wei — Academic Homepage",
     description:
-      "Research, selected work, books, music, and contact information.",
+      "Nanjing University · Books and music.",
     images: ["/og.jpg"],
   },
 };
@@ -46,7 +46,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><div className="site-shell">{children}</div></body>
     </html>
   );
 }
