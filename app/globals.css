@@ -96,9 +96,11 @@ h1 {
 
 #research {
   margin-block: 1.65rem 1.4rem;
-  font: 1.36rem/1.55 var(--serif);
-  text-wrap: balance;
+  max-width: 58ch;
+  font: 1.23rem/1.55 var(--serif);
+  text-wrap: pretty;
 }
+#research p + p { margin-top: .8rem; }
 #research strong { font-weight: 600; white-space: nowrap; }
 
 .profile p a, address a, .detail a { color: var(--accent); }

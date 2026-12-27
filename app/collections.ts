@@ -1,5 +1,6 @@
 export type Work = {
   title: string;
+  originalTitle?: { text: string; lang: "ja" | "ru" };
   recommended?: boolean;
   note?: string;
 };
@@ -7,6 +8,7 @@ export type Work = {
 export type Creator = {
   name: string;
   alias?: string;
+  workLang?: "ja" | "zh-Hans";
   works: Work[];
 };
 
@@ -18,6 +20,9 @@ export const authors: Creator[] = [
       { title: "智利之夜" },
       { title: "地球上最后的夜晚", recommended: true },
       { title: "2666" },
+      { title: "遥远的星辰" },
+      { title: "在地狱阅览室里" },
+      { title: "美洲纳粹文学" },
     ],
   },
   {
@@ -67,12 +72,27 @@ export const authors: Creator[] = [
       { title: "芬尼根的守灵夜" },
     ],
   },
+  {
+    name: "Walter Benjamin",
+    alias: "瓦尔特·本雅明",
+    works: [{ title: "启迪" }],
+  },
+  {
+    name: "Albert Camus",
+    alias: "阿尔贝·加缪",
+    works: [
+      { title: "局外人" },
+      { title: "西西弗斯神话", recommended: true },
+      { title: "鼠疫" },
+    ],
+  },
 ];
 
 export const artists: Creator[] = [
   {
     name: "amazarashi",
     alias: "アマザラシ",
+    workLang: "ja",
     works: [
       { title: "光、再考" },
       { title: "僕が死のうと思ったのは" },
@@ -106,6 +126,7 @@ export const artists: Creator[] = [
   {
     name: "THE BLUE HEARTS",
     alias: "ザ・ブルーハーツ",
+    workLang: "ja",
     works: [
       { title: "夢" },
       { title: "Linda Linda" },
@@ -114,16 +135,22 @@ export const artists: Creator[] = [
       { title: "終わらない歌" },
       { title: "青空" },
       { title: "夕暮れ" },
+      { title: "1985" },
+      { title: "对人温柔", originalTitle: { text: "人にやさしく", lang: "ja" } },
+      { title: "热情的蔷薇", originalTitle: { text: "情熱の薔薇", lang: "ja" } },
+      { title: "情书（Love Letter）", originalTitle: { text: "ラブレター", lang: "ja" } },
     ],
   },
   {
     name: "头脑警察",
     alias: "頭脳警察",
+    workLang: "ja",
     works: [{ title: "万物流転" }],
   },
   {
     name: "崔健",
     alias: "Cui Jian",
+    workLang: "zh-Hans",
     works: [{ title: "假行僧" }, { title: "飞了" }],
   },
   {
@@ -134,13 +161,27 @@ export const artists: Creator[] = [
     name: "Bob Dylan",
     works: [{ title: "Workingman's Blues # 2" }],
   },
+  {
+    name: "New Order",
+    works: [
+      { title: "Ceremony" },
+      { title: "All The Way" },
+      { title: "Temptation" },
+      { title: "Regret" },
+    ],
+  },
+  {
+    name: "Перемотка",
+    alias: "倒带乐队",
+    workLang: "zh-Hans",
+    works: [
+      { title: "在盛夏的田野里", originalTitle: { text: "В летнем поле", lang: "ru" } },
+      { title: "初雪", originalTitle: { text: "Первый снег", lang: "ru" } },
+      { title: "美", originalTitle: { text: "Красива", lang: "ru" } },
+    ],
+  },
 ];
 
 export function workId(creator: Creator, work: Work) {
   return [creator.name, work.title].join("-").replaceAll(" ", "-");
-}
-
-export function titleLanguage(title: string, section: "books" | "music") {
-  if (!/[^\x00-\x7F]/.test(title)) return "en";
-  return section === "books" || ["假行僧", "飞了"].includes(title) ? "zh-Hans" : "ja";
 }

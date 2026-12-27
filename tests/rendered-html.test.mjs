@@ -34,18 +34,38 @@ test("home focuses on the academic profile and contact details", () => {
   assert.match(home, /<h1>Liangxu Wei<\/h1>/);
   assert.match(home, /Nanjing University/);
   assert.match(home, /Neuro-Symbolic AI/);
+  assert.match(home, /abductive learning \(ABL\) and formal frameworks for AI agents/);
   assert.match(home, /AI Agents/);
+  assert.match(home, /self-evolving agents/);
   assert.doesNotMatch(home, /href="\/(?:books|music)\/|\bBooks\b|\bMusic\b/);
   assert.match(home, /href="mailto:241880152@smail.nju.edu.cn"/);
   assert.match(home, /href="https:\/\/github.com\/AmazarashiEnduerRain"/);
   assert.doesNotMatch(home, /forthcoming|In preparation|will appear here/i);
 });
 
-for (const [section, count] of [["books", 22], ["music", 39]]) {
+const additions = {
+  books: {
+    "Roberto Bolaño": ["遥远的星辰", "在地狱阅览室里", "美洲纳粹文学"],
+    "Walter Benjamin": ["启迪"],
+    "Albert Camus": ["局外人", "西西弗斯神话", "鼠疫"],
+  },
+  music: {
+    "THE BLUE HEARTS": ["手紙", "1985", "对人温柔", "热情的蔷薇", "情书（Love Letter）"],
+    "New Order": ["Ceremony", "All The Way", "Temptation", "Regret"],
+    "Перемотка": ["在盛夏的田野里", "初雪", "美"],
+  },
+};
+
+for (const [section, count] of [["books", 29], ["music", 50]]) {
   test(section + " keeps two disclosure levels and unique work anchors", async () => {
     const collection = await content(section);
     const creators = collection.split('<details class="creator">').slice(1);
-    assert.equal(creators.length, 6);
+    assert.equal(creators.length, 8);
+    for (const [name, titles] of Object.entries(additions[section])) {
+      const group = creators.find((entry) => entry.includes('class="name">' + name));
+      assert.ok(group, name);
+      for (const title of titles) assert.ok(group.includes(">" + title + "</span>"), title);
+    }
     const works = creators.flatMap((creator) => {
       const entries = [...creator.matchAll(/<details class="work" id="([^"]+)"><summary>(.*?)<\/details>/gs)];
       assert.ok(entries.length);
@@ -64,6 +84,7 @@ for (const [section, count] of [["books", 22], ["music", 39]]) {
       "地球上最后的夜晚", "游戏的终结", "万火归一", "动物寓言集",
       "百年孤独", "族长的秋天", "没有人给他写信的上校",
       "我弥留之际", "喧哗与骚动", "都柏林人", "尤利西斯",
+      "西西弗斯神话",
     ]);
   });
 }

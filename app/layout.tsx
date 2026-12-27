@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 const description =
-  "Liangxu Wei is an undergraduate at Nanjing University, Suzhou Campus. Research interests: Neuro-Symbolic AI and AI Agents.";
+  "Liangxu Wei, undergraduate at Nanjing University, Suzhou Campus. Research interests include abductive learning (ABL), formal agent frameworks and self-evolving agents.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://AmazarashiEnduerRain.github.io"),

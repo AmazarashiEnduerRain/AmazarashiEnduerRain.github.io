@@ -13,9 +13,16 @@ export default function Home() {
           <p className="affiliation">
             Undergraduate at <a href="https://www.nju.edu.cn/en/">Nanjing University</a>, Suzhou&nbsp;Campus
           </p>
-          <p id="research">
-            My research interests are <strong>Neuro-Symbolic AI</strong> and <strong>AI Agents</strong>.
-          </p>
+          <section id="research" aria-label="Research interests">
+            <p>
+              <strong>Neuro-Symbolic AI.</strong> I’m currently exploring abductive
+              learning (ABL) and formal frameworks for AI agents.
+            </p>
+            <p>
+              <strong>AI Agents.</strong> I’m interested in how self-evolving agents
+              improve through experience.
+            </p>
+          </section>
           <address id="contact">
             <a href={`mailto:${email}`}>
               <img src="/envelope.svg" width="17" height="17" alt="" />
