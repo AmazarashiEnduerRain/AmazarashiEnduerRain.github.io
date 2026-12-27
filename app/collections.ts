@@ -1,6 +1,7 @@
 export type Work = {
   title: string;
-  originalTitle?: { text: string; lang: "ja" | "ru" };
+  // Keep existing links working when a title's spelling changes.
+  anchorTitle?: string;
   recommended?: boolean;
   note?: string;
 };
@@ -8,7 +9,7 @@ export type Work = {
 export type Creator = {
   name: string;
   alias?: string;
-  workLang?: "ja" | "zh-Hans";
+  workLang?: "ja" | "zh-Hans" | "ru";
   works: Work[];
 };
 
@@ -107,11 +108,11 @@ export const artists: Creator[] = [
       { title: "14歳" },
       { title: "冬が来る前に" },
       { title: "ピアノ泥棒" },
-      { title: "Rita" },
+      { title: "リタ", anchorTitle: "Rita" },
       { title: "ぼくら対せかい" },
       { title: "千年幸福論" },
       { title: "空っぽの空に潰される" },
-      { title: "Starlight" },
+      { title: "スターライト", anchorTitle: "Starlight" },
       { title: "無題" },
       { title: "隅田川" },
       { title: "夏、消息不明" },
@@ -129,23 +130,23 @@ export const artists: Creator[] = [
     workLang: "ja",
     works: [
       { title: "夢" },
-      { title: "Linda Linda" },
-      { title: "Train-Train" },
+      { title: "リンダリンダ", anchorTitle: "Linda Linda" },
+      { title: "TRAIN-TRAIN", anchorTitle: "Train-Train" },
       { title: "手紙" },
       { title: "終わらない歌" },
       { title: "青空" },
       { title: "夕暮れ" },
       { title: "1985" },
-      { title: "对人温柔", originalTitle: { text: "人にやさしく", lang: "ja" } },
-      { title: "热情的蔷薇", originalTitle: { text: "情熱の薔薇", lang: "ja" } },
-      { title: "情书（Love Letter）", originalTitle: { text: "ラブレター", lang: "ja" } },
+      { title: "人にやさしく", anchorTitle: "对人温柔" },
+      { title: "情熱の薔薇", anchorTitle: "热情的蔷薇" },
+      { title: "ラブレター", anchorTitle: "情书（Love Letter）" },
     ],
   },
   {
     name: "头脑警察",
     alias: "頭脳警察",
     workLang: "ja",
-    works: [{ title: "万物流転" }],
+    works: [{ title: "万物流転（Panta Rhei）", anchorTitle: "万物流転" }],
   },
   {
     name: "崔健",
@@ -155,17 +156,17 @@ export const artists: Creator[] = [
   },
   {
     name: "Green Day",
-    works: [{ title: "Wake Me When September Ends" }],
+    works: [{ title: "Wake Me Up When September Ends", anchorTitle: "Wake Me When September Ends" }],
   },
   {
     name: "Bob Dylan",
-    works: [{ title: "Workingman's Blues # 2" }],
+    works: [{ title: "Workingman’s Blues #2", anchorTitle: "Workingman's Blues # 2" }],
   },
   {
     name: "New Order",
     works: [
       { title: "Ceremony" },
-      { title: "All The Way" },
+      { title: "All the Way", anchorTitle: "All The Way" },
       { title: "Temptation" },
       { title: "Regret" },
     ],
@@ -173,15 +174,15 @@ export const artists: Creator[] = [
   {
     name: "Перемотка",
     alias: "倒带乐队",
-    workLang: "zh-Hans",
+    workLang: "ru",
     works: [
-      { title: "在盛夏的田野里", originalTitle: { text: "В летнем поле", lang: "ru" } },
-      { title: "初雪", originalTitle: { text: "Первый снег", lang: "ru" } },
-      { title: "美", originalTitle: { text: "Красива", lang: "ru" } },
+      { title: "В летнем поле", anchorTitle: "在盛夏的田野里" },
+      { title: "Первый снег", anchorTitle: "初雪" },
+      { title: "Красива", anchorTitle: "美" },
     ],
   },
 ];
 
 export function workId(creator: Creator, work: Work) {
-  return [creator.name, work.title].join("-").replaceAll(" ", "-");
+  return [creator.name, work.anchorTitle ?? work.title].join("-").replaceAll(" ", "-");
 }

@@ -5,7 +5,7 @@ import { WorkAnchor } from "./work-anchor";
 
 function titleLanguage(work: Work, creator: Creator, books: boolean) {
   if (/^[\x00-\x7F]+$/.test(work.title)) return "en";
-  return books || work.originalTitle ? "zh-Hans" : creator.workLang;
+  return books ? "zh-Hans" : creator.workLang ?? "en";
 }
 
 function catalogLink(books: boolean, creator: string, title: string) {
@@ -54,12 +54,9 @@ export function Collection({ section, creators }: {
                     <span className="toggle" aria-hidden="true" />
                   </summary>
                   <div className="detail">
-                    {work.originalTitle && (
-                      <span lang={work.originalTitle.lang}>{work.originalTitle.text}</span>
-                    )}
                     {work.note && <p>{work.note}</p>}
                     {work.recommended && <span lang="zh-Hans">绝对推荐</span>}
-                    <a href={catalogLink(books, creator.name, work.originalTitle?.text ?? work.title)}>
+                    <a href={catalogLink(books, creator.name, work.title)}>
                       {books ? "Find in WorldCat" : "Find on MusicBrainz"}
                     </a>
                   </div>

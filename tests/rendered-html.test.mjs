@@ -50,9 +50,14 @@ const additions = {
     "Albert Camus": ["局外人", "西西弗斯神话", "鼠疫"],
   },
   music: {
-    "THE BLUE HEARTS": ["手紙", "1985", "对人温柔", "热情的蔷薇", "情书（Love Letter）"],
-    "New Order": ["Ceremony", "All The Way", "Temptation", "Regret"],
-    "Перемотка": ["在盛夏的田野里", "初雪", "美"],
+    "amazarashi": ["リタ", "スターライト"],
+    "THE BLUE HEARTS": ["リンダリンダ", "TRAIN-TRAIN", "手紙", "1985", "人にやさしく", "情熱の薔薇", "ラブレター"],
+    "头脑警察": ["万物流転（Panta Rhei）"],
+    "崔健": ["假行僧", "飞了"],
+    "Green Day": ["Wake Me Up When September Ends"],
+    "Bob Dylan": ["Workingman’s Blues #2"],
+    "New Order": ["Ceremony", "All the Way", "Temptation", "Regret"],
+    "Перемотка": ["В летнем поле", "Первый снег", "Красива"],
   },
 };
 
@@ -64,7 +69,15 @@ for (const [section, count] of [["books", 29], ["music", 50]]) {
     for (const [name, titles] of Object.entries(additions[section])) {
       const group = creators.find((entry) => entry.includes('class="name">' + name));
       assert.ok(group, name);
-      for (const title of titles) assert.ok(group.includes(">" + title + "</span>"), title);
+      const summaries = [...group.matchAll(/<summary><span lang="([^"]+)">([^<]+)<\/span>/g)];
+      for (const title of titles) {
+        const entry = summaries.find((match) => match[2] === title);
+        assert.ok(entry, title);
+        if (name === "Перемотка") assert.equal(entry[1], "ru");
+        if (section === "music") {
+          assert.ok(group.includes("query=" + encodeURIComponent(title + " " + name) + "&amp;"), title);
+        }
+      }
     }
     const works = creators.flatMap((creator) => {
       const entries = [...creator.matchAll(/<details class="work" id="([^"]+)"><summary>(.*?)<\/details>/gs)];
@@ -74,6 +87,10 @@ for (const [section, count] of [["books", 29], ["music", 50]]) {
     assert.equal(works.length, count);
     const ids = new Set(works.map((match) => match[1]));
     assert.equal(ids.size, count);
+    if (section === "music") {
+      assert.ok(ids.has("amazarashi-Starlight"));
+      assert.ok(ids.has("Перемотка-初雪"));
+    }
 
     const picks = works.filter(([, , item]) => item.includes('class="star"'));
     const titles = picks.map(([, , item]) => {
