@@ -54,7 +54,12 @@ const priorities={
  [beat]:['在路上','嚎叫','达摩流浪者','卡迪什'],
  [infra]:['再一次，放弃一切','重塑爱情','一个马克思门徒给一个海德格尔狂热者的忠告','现实以下主义宣言']
 }
-const gallery=['马尔克斯','伍尔夫','卡夫卡','鲁迅','乔伊斯','托尔斯泰']
+const faceFiles={
+ '福克纳':'faulkner','陀思妥耶夫斯基':'dostoevsky','普鲁斯特':'proust','波拉尼奥':'bolano','略萨':'vargas-llosa','科塔萨尔':'cortazar',
+ '博尔赫斯':'borges','加缪':'camus','川端康成':'kawabata','品钦':'pynchon','富恩特斯':'fuentes','宫泽贤治':'miyazawa'
+}
+const gallery=['马尔克斯','伍尔夫','卡夫卡','鲁迅','乔伊斯','托尔斯泰',...Object.keys(faceFiles)]
+const cardLabels={'陀思妥耶夫斯基':'陀思妥耶夫斯基','略萨':'巴尔加斯·略萨','博尔赫斯':'博尔赫斯'}
 const jackets=['百年孤独','尤利西斯','追忆似水年华','变形记','到灯塔去','老人与海']
 const latinNames=['Cien años de soledad','Ulysses','À la recherche du temps perdu','Die Verwandlung','To the Lighthouse','The Old Man and the Sea']
 const groups=[
@@ -74,6 +79,7 @@ for(const [name,original,country,years,description,g,works,region] of shelves){
  const rank=gallery.findIndex(n=>name.endsWith(n))
  const a={name,original,country,years,description,region,rank,short:rank===0?'加西亚·马尔克斯':name,genres:g.split('/'),id:'a:'+name,link:url('author',{id:name}),idx:normal(name+original),works:[]}
  if(original==='Allen Ginsberg')a.idx+=normal('艾伦·金斯伯格 金斯伯格 金斯保')
+ if(name==='宫泽贤治')a.idx+=normal('宮澤賢治 Kenji Miyazawa Miyazawa Kenji')
  authors.push(a)
  byId.set(a.id,a)
  works.forEach((item,index)=>{
@@ -141,7 +147,18 @@ function itemLinks(item){
  return text+[...relatedTags.get(item)].map(([g,role])=>`<span class="sep">、</span><a href="${genreLink(g)}">${g}（${role}）</a>`).join('')
 }
 function countryLink(a){return `<a href="${url('authors',{country:a.country})}">${a.country}</a>`}
-function portrait(a){return `<div class="portrait"><div class="picture pos${a.rank}" role="img" aria-label="${a.name}肖像插画"></div></div>`}
+function portrait(a,decorative=false){
+ const slug=faceFiles[gallery[a.rank]]
+ const label=decorative?'':a.name+(slug==='pynchon'?'青年时期':'')+'肖像插画'
+ const art=slug?`<img class="picture" width="414" height="414" decoding="async" src="art/faces/${slug}.webp" alt="${label}">`:
+ `<span class="picture pos${a.rank}" ${decorative?'aria-hidden="true"':`role="img" aria-label="${label}"`}></span>`
+ return `<span class="portrait">${art}</span>`
+}
+function authorCard(a){
+ const name=cardLabels[gallery[a.rank]]||a.short
+ return `<a class="author-card" href="${a.link}" aria-label="${a.name}，${a.country}，${a.years}">${portrait(a)}
+ <h3>${name}</h3><div class="caption">${a.country}<span>·</span>${a.years}</div></a>`
+}
 function paint(i){return `<div class="landscape scene${i>2?i-2:i}${i>2?' late':''}" aria-hidden="true"></div>`}
 function cover(b){
  const k=coverIndex(b),size=b.name.length
@@ -164,8 +181,8 @@ function hero(){
 function home(){
  return `<section class="feature" aria-label="流派特展" aria-roledescription="轮播" aria-live="polite">${hero()}</section>
  <div class="wrap halls">
- <section>${header('作家长廊',more('#authors','全部作家'))}
- <div class="gallery">${authorCards.map(a=>`<a class="author-card" href="${a.link}">${portrait(a)}<h3>${a.short}</h3><div class="caption">${a.country}<span>·</span>${a.years}</div></a>`).join('')}</div></section>
+ <section id="portraits">${header('作家长廊',more('#authors','全部作家'))}
+ <div class="gallery face-gallery">${authorCards.map(authorCard).join('')}</div></section>
  <section>${header('专题展',more('#exhibitions','文学运动与事件'))}${posterRow(specials)}</section>
  <section>${header('馆藏名作',more('#books','全部作品'))}<div class="gallery bookcase">${featured.map(b=>`<a class="book-card" aria-label="${b.name}，${b.a.name}" href="${b.link}">${cover(b)}<div class="caption">${b.a.short}</div></a>`).join('')}</div></section>
  <section>${header('文学流派',more('#schools','全部流派'))}${schoolCards([...slides.map(s=>s[0]),'浪漫主义','现实主义','象征主义','超现实主义'])}</section></div>`
@@ -177,7 +194,7 @@ function schoolsPage(){
  ${groups.map(([title,list])=>`<section>${header(title)}${schoolCards(list.split(' ').filter(g=>schools[g]))}</section>`).join('')}</div>`
 }
 function authorRow(a){
- return `<div class="entry author-row"><div class="entry-name"><a href="${a.link}">${a.name}</a><small>${a.original}</small></div>
+ return `<div class="entry author-row"><div class="entry-name">${a.rank>=0?`<a class="with-face" href="${a.link}">${portrait(a,true)}<span>${a.name}<small>${a.original}</small></span></a>`:`<a href="${a.link}">${a.name}</a><small>${a.original}</small>`}</div>
  <div class="detail-cell">${countryLink(a)}<small>${a.years}</small></div>
  <div class="detail-cell styles">${itemLinks(a)}</div><a class="count" href="${a.link}">${a.works.length} 部</a>${saveButton(a)}</div>`
 }
@@ -538,7 +555,7 @@ function suggest(){
  const q=input.value.trim(), result=$('#results')
  const [gs,aa,bb]=q?results(q):[slides.map(s=>s[0]),[authorCards[0],authorCards[1],authorCards[4]],[featured[0],featured[4],featured[1]]]
  const section=(name,content,cls='')=>content?`<div class="suggestions ${cls}"><h3>${name}</h3>${content}</div>`:''
- const portraitIcon=a=>a.rank>=0?portrait(a):`<span class="small-seal">${a.name[0]}</span>`
+ const portraitIcon=a=>a.rank>=0?portrait(a,true):`<span class="small-seal">${a.name[0]}</span>`
  const slimBook=b=>coverIndex(b)>=0?`<div class="small-cover pos${coverIndex(b)}"></div>`:`<span class="small-volume v${b.name.charCodeAt(0)%4}">${ico('book',19)}</span>`
  const piece=(item,meta,preview)=>`<a class="suggest-row" href="${item.link}">${preview}<span class="result-name"><b>${esc(item.name)}</b><small>${esc(meta)}</small></span></a>`
  const artists=section('作家',aa.slice(0,3).map(a=>piece(a,a.country+'　'+a.years,portraitIcon(a))).join(''))
@@ -576,7 +593,7 @@ function notify(text){
 }
 function render(){
  const [path,query]=location.hash.slice(1).split('?')
- const page=path||'home',opts=Object.fromEntries(new URLSearchParams(query))
+ const page=path==='portraits'?'home':path||'home',opts=Object.fromEntries(new URLSearchParams(query))
  state={page,opts}
  const routes={home,exhibitions,boom:eventPage,infra:()=>movementShow(infra),beat:()=>movementShow(beat),authors:()=>browse(false),books:()=>browse(true),schools:schoolsPage,author:()=>author(byId.get('a:'+opts.id)),book:()=>book(byId.get('b:'+opts.a+'/'+opts.id)),school:()=>school(opts.id),saved:collection,about,search:()=>searchPage(opts.q)}
  const tab=specials.some(g=>rooms[g].path===page||page==='school'&&opts.id===g)?'exhibitions':({author:'authors',book:'books',school:'schools'})[page]||page
@@ -593,8 +610,8 @@ function navigate(){
  positions.set(previous,scrollY)
  previous=location.hash
  render()
- const y=positions.get(previous)||0
- window.scrollTo(0,y)
+ if(previous==='#portraits'&&!positions.has(previous))$('#portraits').scrollIntoView()
+ else window.scrollTo(0,positions.get(previous)||0)
  main.focus({preventScroll:true})
 }
 window.addEventListener('hashchange',navigate)
@@ -683,3 +700,8 @@ main.addEventListener('touchend',e=>{
  touch=null
 },{passive:true})
 render()
+if(location.hash==='#portraits'){
+ window.addEventListener('load',()=>{
+  if(location.hash==='#portraits')$('#portraits').scrollIntoView({block:'start'})
+ },{once:true})
+}
