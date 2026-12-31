@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>世界文学陈列馆</title>
+<meta name="theme-color" content="#fbf9f4">
+<meta name="description" content="从作家、作品、国家与文学流派，走进世界文学的历史。浏览作家书目，收藏喜爱的作品。">
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="preload" href="art/magic.webp" as="image" fetchpriority="high">
+<link rel="preload" href="type.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="catalog.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="mast">
+ <div class="wrap mast-row">
+  <a href="#home" class="brand"><img src="mark.svg" width="45" height="44" alt="">世界文学陈列馆</a>
+  <nav aria-label="主导航">
+   <a href="#home">展厅</a><a href="#authors">作家</a><a href="#books">作品</a><a href="#schools">文学流派</a><a href="#exhibitions">专题展</a>
+  </nav>
+  <div class="tools">
+    <button aria-label="搜索馆藏" title="搜索馆藏" data-action="search" class="icon-button"></button>
+    <i></i>
+    <a class="icon-button" title="我的收藏" aria-label="我的收藏" href="#saved"></a>
+  </div>
+ </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer>
+ <div class="wrap footer-row"><a href="#home" class="brand"><img src="mark.svg" width="32" height="31" alt="">世界文学陈列馆</a><a href="#about">馆藏说明与资料来源</a></div>
+</footer>
+<dialog id="search-dialog" aria-label="搜索馆藏">
+ <form class="find" role="search"><span></span><input name="search" type="search" placeholder="搜索作家、作品、流派或专题展" aria-label="搜索作家、作品、流派或专题展" autocomplete="off" maxlength="100"><button type="button" data-action="close" aria-label="关闭搜索" class="icon-button"></button></form>
+ <div id="results" aria-live="polite"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<noscript>请开启 JavaScript 浏览馆藏。</noscript>
+</body>
+</html>
